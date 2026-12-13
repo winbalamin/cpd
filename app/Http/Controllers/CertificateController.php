@@ -54,14 +54,46 @@ class CertificateController extends Controller
 
     /**
      * Shared by the admin download and the public lookup page.
+     *
+     * The file is normally on disk already (batch issued), but if it is
+     * missing — deleted to save space, or the row was issued by hand —
+     * render it on demand and cache it back to disk so the next request
+     * is instant.
      */
     public function send(Attendee $attendee): BinaryFileResponse
     {
         $path = $attendee->certificate_path;
 
-        abort_unless($path && File::exists($path), 404, 'Certificate has not been generated yet.');
+        if (! $path || ! File::exists($path)) {
+            $path = $this->renderOnDemand($attendee);
+        }
 
         return response()->download($path, $attendee->fileName());
+    }
+
+    /**
+     * Rebuild a missing PDF and persist the new path.
+     */
+    private function renderOnDemand(Attendee $attendee): string
+    {
+        @set_time_limit(120);
+
+        try {
+            $path = app(\App\Services\CertificateRenderer::class)->render($attendee);
+        } catch (\Throwable $e) {
+            report($e);
+
+            abort(503, 'This certificate could not be prepared right now. Please try again in a moment.');
+        }
+
+        $attendee->update([
+            'status'           => 'issued',
+            'certificate_path' => $path,
+            'issued_at'        => $attendee->issued_at ?? now(),
+            'error'            => null,
+        ]);
+
+        return $path;
     }
 
     public function zip(Seminar $seminar): BinaryFileResponse

@@ -77,18 +77,14 @@
                                 </td>
                                 <td class="px-5 py-3 font-mono text-xs text-slate-700">{{ $attendee->serial }}</td>
                                 <td class="px-5 py-3 text-right">
-                                    @if ($attendee->certificate_path && file_exists($attendee->certificate_path))
-                                        <a href="{{ URL::temporarySignedRoute(
-                                                'certificates.public-download',
-                                                now()->addMinutes(30),
-                                                ['attendee' => $attendee->id]
-                                            ) }}"
-                                           class="inline-flex items-center gap-1 rounded bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">
-                                            Download PDF
-                                        </a>
-                                    @else
-                                        <span class="text-xs text-slate-400">Not ready yet</span>
-                                    @endif
+                                    <a href="{{ URL::temporarySignedRoute(
+                                            'certificates.public-download',
+                                            now()->addMinutes(30),
+                                            ['attendee' => $attendee->id]
+                                        ) }}"
+                                       class="inline-flex items-center gap-1 rounded bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">
+                                        Download PDF
+                                    </a>
                                 </td>
                             </tr>
                         @endforeach
@@ -112,18 +108,14 @@
                             <div class="font-mono text-xs text-slate-700">{{ $attendee->serial }}</div>
                         </div>
                         <div class="mt-3">
-                            @if ($attendee->certificate_path && file_exists($attendee->certificate_path))
-                                <a href="{{ URL::temporarySignedRoute(
-                                        'certificates.public-download',
-                                        now()->addMinutes(30),
-                                        ['attendee' => $attendee->id]
-                                    ) }}"
-                                   class="block w-full rounded bg-blue-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700">
-                                    Download PDF
-                                </a>
-                            @else
-                                <span class="text-xs text-slate-400">Not ready yet</span>
-                            @endif
+                            <a href="{{ URL::temporarySignedRoute(
+                                    'certificates.public-download',
+                                    now()->addMinutes(30),
+                                    ['attendee' => $attendee->id]
+                                ) }}"
+                               class="block w-full rounded bg-blue-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700">
+                                Download PDF
+                            </a>
                         </div>
                     </div>
                 @endforeach

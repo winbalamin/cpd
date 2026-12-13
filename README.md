@@ -93,6 +93,24 @@ The page lists matching issued certificates and provides a **Download PDF**
 button for each. Download links are signed and expire after 30 minutes — a link
 cannot be guessed or reused after expiry.
 
+### Cached PDFs vs on-demand rendering
+
+`cpd:issue` writes every PDF to `storage/app/certificates/<code>/` so a normal
+download is a straight file send. If a file is missing — pruned to save space, or
+the row was issued by hand — `CertificateController::send()` re-renders it with the
+Rust binary, saves it back, and serves it. The lookup page never shows
+"not ready yet" for an issued row.
+
+Old files can be dropped safely; the row stays `issued` and rebuilds on demand:
+
+```bash
+php artisan cpd:prune-pdfs --months=6 --dry-run   # list what would go
+php artisan cpd:prune-pdfs --months=6             # delete, keep rows issued
+```
+
+Run it from cron monthly if disk matters. A month is roughly 120 MB (640 KB per
+PDF), so 6 months of retention keeps about 700 MB on disk.
+
 ---
 
 ## Public registration (outside attendees)

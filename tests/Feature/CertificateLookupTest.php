@@ -127,6 +127,49 @@ class CertificateLookupTest extends TestCase
             ->assertHeader('content-type', 'application/pdf');
     }
 
+    /**
+     * Pruned PDFs are rebuilt on the fly, and the fresh path is saved back.
+     */
+    public function test_deleted_pdf_is_rendered_on_demand(): void
+    {
+        if (! file_exists(config('cpd.renderer'))) {
+            $this->markTestSkipped('Rust renderer not built.');
+        }
+
+        $this->issuedAttendee($this->seminar());
+        $attendee = \App\Models\Attendee::first();
+
+        // Simulate cpd:prune-pdfs having removed the cached file.
+        @unlink($attendee->certificate_path);
+        $attendee->update(['certificate_path' => null]);
+
+        $search = $this->post('/certificates', ['q' => 'Me Me Than'])->assertOk();
+        $this->get($this->extractDownloadUrl($search))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $fresh = $attendee->fresh();
+        $this->assertNotNull($fresh->certificate_path);
+        $this->assertFileExists($fresh->certificate_path);
+
+        @unlink($fresh->certificate_path);
+    }
+
+    /**
+     * An issued row is still listed even when its file is missing.
+     */
+    public function test_issued_row_without_file_still_offers_download(): void
+    {
+        $this->issuedAttendee($this->seminar());
+        \App\Models\Attendee::first()->update(['certificate_path' => null]);
+
+        $this->post('/certificates', ['q' => 'Me Me Than'])
+            ->assertOk()
+            ->assertSee('DAW ME ME THAN')
+            ->assertSee('Download PDF')
+            ->assertDontSee('Not ready yet');
+    }
+
     public function test_unsigned_download_is_rejected(): void
     {
         $this->issuedAttendee($this->seminar());
