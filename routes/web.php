@@ -11,6 +11,11 @@ use App\Http\Controllers\VerifyController;
 use Illuminate\Support\Facades\Route;
 
 /*
+| Public — the bare domain lands on the registration page.
+*/
+Route::get('/', fn () => redirect()->route('register.index'))->name('home');
+
+/*
 | Public — anyone holding a certificate can confirm it is genuine.
 */
 Route::get('/verify', [VerifyController::class, 'index'])->name('verify.index');
@@ -50,7 +55,7 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('admin')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/admin', DashboardController::class)->name('dashboard');
 
     Route::resource('seminars', SeminarController::class);
 

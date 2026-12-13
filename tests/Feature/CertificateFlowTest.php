@@ -111,8 +111,13 @@ class CertificateFlowTest extends TestCase
 
     public function test_admin_pages_require_login(): void
     {
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/admin')->assertRedirect('/login');
         $this->get('/seminars')->assertRedirect('/login');
+    }
+
+    public function test_root_redirects_to_registration(): void
+    {
+        $this->get('/')->assertRedirect('/register');
     }
 
     public function test_renderer_writes_a_pdf(): void
