@@ -29,6 +29,40 @@
     @endforeach
 </div>
 
+@php
+    $pct = ($storage['free'] !== null && $storage['total'])
+        ? max(0, min(100, round($storage['free'] / $storage['total'] * 100)))
+        : null;
+
+    $fmt = function (int $bytes): string {
+        return $bytes >= 1073741824
+            ? number_format($bytes / 1073741824, 1) . ' GB'
+            : number_format($bytes / 1048576, 0) . ' MB';
+    };
+@endphp
+
+<div class="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div class="text-xs uppercase tracking-wide text-slate-500">Certificate storage</div>
+        <div class="text-xs text-slate-500">
+            {{ number_format($storage['files']) }} PDFs &middot; {{ $fmt($storage['bytes']) }}
+            @if ($storage['free'] !== null)
+                &middot; {{ $fmt($storage['free']) }} free of {{ $fmt($storage['total']) }}
+            @endif
+        </div>
+    </div>
+
+    @if ($pct !== null)
+        <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+            <div class="h-2 rounded-full {{ $pct < 15 ? 'bg-rose-500' : ($pct < 30 ? 'bg-amber-400' : 'bg-emerald-500') }}"
+                 style="width: {{ 100 - $pct }}%"></div>
+        </div>
+        <p class="mt-2 text-xs text-slate-400">
+            {{ $pct }}% of the disk is free. PDFs are re-rendered automatically if pruned.
+        </p>
+    @endif
+</div>
+
 <div class="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white">
     <table class="min-w-full divide-y divide-slate-200 text-sm">
         <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
