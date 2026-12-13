@@ -53,8 +53,8 @@
             {{-- NRC --}}
             <div class="grid gap-3 px-6 py-4 sm:grid-cols-4 sm:items-center">
                 <label class="text-sm text-slate-600 sm:col-span-1">NRC</label>
-                <div class="flex flex-wrap gap-2 sm:col-span-3">
-                    <select name="nrc_state" id="nrc-state" class="w-28 rounded border border-slate-300 px-3 py-2 text-sm" required>
+                <div class="grid grid-cols-2 gap-2 sm:col-span-3 sm:flex sm:flex-wrap">
+                    <select name="nrc_state" id="nrc-state" class="rounded border border-slate-300 px-3 py-2 text-sm" required>
                         <option value="">State No.</option>
                         @foreach ($labels as $state => $label)
                             <option value="{{ $state }}" @selected((string) old('nrc_state') === (string) $state)>
@@ -63,11 +63,11 @@
                         @endforeach
                     </select>
 
-                    <select name="nrc_township" id="nrc-township" class="w-52 rounded border border-slate-300 px-3 py-2 text-sm" required>
+                    <select name="nrc_township" id="nrc-township" class="col-span-2 rounded border border-slate-300 px-3 py-2 text-sm" required>
                         <option value="">Township</option>
                     </select>
 
-                    <select name="nrc_type" class="w-24 rounded border border-slate-300 px-3 py-2 text-sm">
+                    <select name="nrc_type" class="rounded border border-slate-300 px-3 py-2 text-sm">
                         @foreach ($types as $code => $label)
                             <option value="{{ $code }}" @selected(old('nrc_type', 'N') === $code)>({{ $code }})</option>
                         @endforeach
@@ -75,7 +75,7 @@
 
                     <input name="nrc_number" value="{{ old('nrc_number') }}" placeholder="000000" inputmode="numeric"
                            maxlength="6" pattern="[0-9]{1,6}" required
-                           class="w-32 rounded border border-slate-300 px-3 py-2 text-sm">
+                           class="rounded border border-slate-300 px-3 py-2 text-sm">
                 </div>
             </div>
 

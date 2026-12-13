@@ -51,7 +51,8 @@
                 <a href="{{ route('certificates.index') }}" class="text-xs text-blue-600 hover:underline">New search</a>
             </div>
 
-            <div class="mt-2 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+            {{-- Desktop table --}}
+            <div class="hidden overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm sm:block">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                         <tr>
@@ -93,6 +94,39 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Mobile cards --}}
+            <div class="space-y-3 sm:hidden">
+                @foreach ($attendees as $attendee)
+                    <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                        <div class="font-medium text-slate-900">{{ $attendee->name }}</div>
+                        <div class="mt-0.5 text-xs text-slate-500">
+                            {{ $attendee->nrc }}@if ($attendee->pa) · PA {{ $attendee->pa }}@endif
+                        </div>
+                        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+                            <div>
+                                <div class="text-slate-800">{{ $attendee->seminar->certificateDate() }}</div>
+                                <div class="text-xs text-slate-500">{{ $attendee->seminar->month_label }}</div>
+                            </div>
+                            <div class="font-mono text-xs text-slate-700">{{ $attendee->serial }}</div>
+                        </div>
+                        <div class="mt-3">
+                            @if ($attendee->certificate_path && file_exists($attendee->certificate_path))
+                                <a href="{{ URL::temporarySignedRoute(
+                                        'certificates.public-download',
+                                        now()->addMinutes(30),
+                                        ['attendee' => $attendee->id]
+                                    ) }}"
+                                   class="block w-full rounded bg-blue-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700">
+                                    Download PDF
+                                </a>
+                            @else
+                                <span class="text-xs text-slate-400">Not ready yet</span>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
             </div>
 
             <p class="mt-3 px-1 text-xs text-slate-400">

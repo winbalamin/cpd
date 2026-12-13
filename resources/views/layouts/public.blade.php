@@ -12,7 +12,7 @@
 </head>
 <body class="min-h-full">
 <main class="mx-auto w-full max-w-5xl px-4 py-10">
-    <nav class="mb-6 flex items-center justify-center gap-6 text-sm text-slate-500">
+    <nav class="mb-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-500">
         <a href="{{ route('register.index') }}" class="hover:text-blue-600">Register</a>
         <span class="text-slate-300">·</span>
         <a href="{{ route('certificates.index') }}" class="hover:text-blue-600">Download certificate</a>
