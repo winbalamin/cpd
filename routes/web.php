@@ -104,6 +104,7 @@ Route::middleware('admin')->group(function () {
     Route::put('emails/{campaign}', [EmailCampaignController::class, 'update'])->name('emails.update');
     Route::post('emails/{campaign}/send', [EmailCampaignController::class, 'send'])->name('emails.send');
     Route::post('emails/{campaign}/retry', [EmailCampaignController::class, 'retry'])->name('emails.retry');
+    Route::post('emails/{campaign}/resume', [EmailCampaignController::class, 'resume'])->name('emails.resume');
     Route::post('emails/{campaign}/test', [EmailCampaignController::class, 'test'])->name('emails.test');
     Route::delete('emails/{campaign}', [EmailCampaignController::class, 'destroy'])->name('emails.destroy');
 

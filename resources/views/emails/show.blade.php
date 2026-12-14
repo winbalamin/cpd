@@ -19,6 +19,9 @@
     $done = $sent + $failed;
     $pct = $total > 0 ? max(0, min(100, round($done / $total * 100))) : 0;
     $canSend = $pending > 0 && $campaign->status !== 'sending' && $configured;
+    $stalled = $campaign->status === 'sending'
+        && $pending > 0
+        && $campaign->updated_at->lt(now()->subMinutes(3));
 @endphp
 
 <div class="flex flex-wrap items-start justify-between gap-4">
@@ -72,6 +75,16 @@
             </form>
         @endif
 
+        @if ($stalled && $configured)
+            <form method="POST" action="{{ route('emails.resume', $campaign) }}"
+                  onsubmit="return confirm('Re-queue the {{ $pending }} pending recipient(s)? Only do this if delivery has stopped progressing.')">
+                @csrf
+                <button class="rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-sm text-blue-800 hover:bg-blue-100">
+                    Resume pending ({{ $pending }})
+                </button>
+            </form>
+        @endif
+
         @if ($campaign->status !== 'sending')
             <form method="POST" action="{{ route('emails.destroy', $campaign) }}"
                   onsubmit="return confirm('Delete this campaign and its delivery log?')">
@@ -96,7 +109,8 @@
     <div class="mt-6 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
         Delivery is in progress — {{ $pending }} message(s) still queued.
         Keep the queue worker running (<span class="font-mono">php artisan queue:work</span>) until it finishes.
-        Refresh this page to see updates.
+        Refresh this page to see updates. If progress has not moved for a few minutes, a
+        <span class="font-medium">Resume pending</span> button appears.
     </div>
 @endif
 
@@ -256,6 +270,10 @@
                 <div class="flex justify-between gap-3">
                     <dt class="text-slate-500">Completed</dt>
                     <dd class="text-slate-800">{{ $campaign->completed_at?->format('d M Y, g:i A') ?? '—' }}</dd>
+                </div>
+                <div class="flex justify-between gap-3">
+                    <dt class="text-slate-500">Last activity</dt>
+                    <dd class="text-slate-800">{{ $campaign->updated_at->format('d M Y, g:i A') }}</dd>
                 </div>
                 <div class="flex justify-between gap-3">
                     <dt class="text-slate-500">Queue</dt>

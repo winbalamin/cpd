@@ -287,6 +287,25 @@ class EmailCampaignController extends Controller
         return back()->with('status', "{$count} failed email(s) queued for another attempt.");
     }
 
+    /**
+     * Re-dispatch recipients left pending by an interrupted sync send or a
+     * stopped queue worker. Only surfaced in the UI when progress is stale.
+     */
+    public function resume(EmailCampaign $campaign): RedirectResponse
+    {
+        if (! $this->mailer->isConfigured()) {
+            return back()->withErrors(['ses' => 'AWS SES is not configured yet.']);
+        }
+
+        if ($campaign->pendingCount() === 0) {
+            return back()->withErrors(['ses' => 'There are no pending recipients to resume.']);
+        }
+
+        $count = $this->queueCampaign($campaign);
+
+        return back()->with('status', "{$count} pending email(s) queued for delivery.");
+    }
+
     /** Send one preview copy to an arbitrary address. */
     public function test(Request $request, EmailCampaign $campaign): RedirectResponse
     {

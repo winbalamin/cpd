@@ -407,6 +407,27 @@ class EmailCampaignTest extends TestCase
         });
     }
 
+    public function test_a_stalled_sending_campaign_can_resume_pending_recipients(): void
+    {
+        config([
+            'services.ses.key' => 'AKIAEXAMPLE',
+            'services.ses.secret' => 'secret',
+            'services.ses.region' => 'us-east-1',
+        ]);
+
+        Queue::fake();
+
+        $campaign = $this->campaignWithRecipients(2);
+        $campaign->forceFill(['status' => 'sending'])->save();
+
+        $this->withSession(['cpd_admin' => 'admin@cga.local'])
+            ->post(route('emails.resume', $campaign))
+            ->assertRedirect();
+
+        Queue::assertPushed(SendCampaignEmail::class, 2);
+        $this->assertSame('sending', $campaign->fresh()->status);
+    }
+
     private function campaignWithRecipients(int $count): EmailCampaign
     {
         $campaign = EmailCampaign::create([
