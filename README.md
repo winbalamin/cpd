@@ -187,6 +187,82 @@ re-importing must not duplicate numbers.
 
 ---
 
+## Email campaigns (AWS SES)
+
+**Admin → Emails** sends CPD notices through the AWS SES v2 API. There is no AWS
+SDK dependency: `App\Services\SesClient` signs the JSON requests with Signature
+Version 4 and `SesMailer` builds the MIME message.
+
+### Configure
+
+```dotenv
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+AWS_DEFAULT_REGION=ap-southeast-1
+
+CPD_EMAIL_FROM="cpd@yourdomain.com"     # must be a verified SES identity
+CPD_EMAIL_FROM_NAME="CGA CPD"
+CPD_EMAIL_REPLY_TO="info@yourdomain.com"
+CPD_EMAIL_LINK_DAYS=30
+CPD_EMAIL_MAX_RECIPIENTS=2000
+CPD_EMAIL_RATE_PER_SECOND=10            # match the SES account rate
+```
+
+Set `APP_URL` to the public admin URL (for example
+`https://cpd.cgamyanmar.org`). Queued mail builds the signed certificate link
+from it, so a `localhost` value would put unusable links in real emails. On a
+Windows PHP zip without `curl.cainfo`, point `CPD_EMAIL_CA_BUNDLE` at a CA file
+(Git for Windows ships one).
+
+The IAM user needs `ses:SendEmail`, `ses:GetAccount`,
+`ses:ListEmailIdentities`, and `ses:CreateEmailIdentity`.
+
+Open **Admin → SES** to see the account region, daily quota, sending rate and
+verified identities. The same page can request verification for a new address or
+domain and send a test message. A brand-new AWS account is usually in the SES
+**sandbox**: verify each recipient address, or request production access in the
+AWS console.
+
+### Send a campaign
+
+1. **Emails → New campaign** (or **Email attendees** on a seminar page, which
+   preselects that seminar).
+2. Pick an audience: issued certificates, all attendees with an email, online
+   registrations, or a pasted address list. The recipient count updates live.
+3. Write the message. `{{name}}`, `{{serial}}`, `{{month_label}}`,
+   `{{seminar_title}}`, `{{seminar_date}}`, `{{cpd_hours}}`,
+   `{{certificate_url}}`, `{{nrc}}`, `{{pa}}` and `{{email}}` are filled per
+   recipient. A signed download link is inserted for attendees, and the PDF can be
+   attached (rendered on demand if it is not on disk).
+4. Save the draft, open it, **send a test copy**, then **Send**.
+5. The campaign page tracks `sent` / `failed` / `pending` per address, stores the
+   SES message id, and offers **Retry failed**.
+
+`QUEUE_CONNECTION=sync` sends inside the web request. For a large list set it to
+`database` and keep `php artisan queue:work` running; the jobs are spaced by
+`CPD_EMAIL_RATE_PER_SECOND` to stay inside the SES rate limit.
+
+### Contact lists
+
+**Admin → Contacts** keeps reusable mailing lists that are not tied to a
+seminar. Each list accepts a CSV or XLSX upload with a header row:
+
+```csv
+Email,Name,Phone,Organization
+daw.me@example.com,DAW ME ME THAN,,CGA
+```
+
+Only `Email` is required. Addresses are lower-cased, invalid rows are skipped,
+and re-uploading the same file updates matching contacts instead of duplicating
+them. A one-column address list without a header also works. Individual contacts
+can be added, edited or removed, and the list can be exported back to CSV.
+
+In a campaign choose **A saved contact list** and pick the list. Contact
+campaigns have no certificate link or PDF attachment (those need an attendee
+record); `{{name}}` and `{{email}}` are filled from the contact.
+
+---
+
 ## How the layout works
 
 A certificate is a **station PDF** (the real CGA artwork, already carrying the logo,
@@ -276,7 +352,7 @@ templates ──< seminars ──< seminar_entries      (1..n Title/Speaker pair
 ## Tests & checks
 
 ```bash
-php artisan test          # 6 feature tests: serials, layout, covers, verify, renderer
+php artisan test          # feature tests: serials, layout, covers, verify, renderer, email campaigns
 ```
 
 The suite runs against a throw-away MySQL database (`cpd_manager_test`) because

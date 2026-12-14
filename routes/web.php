@@ -4,9 +4,12 @@ use App\Http\Controllers\AttendeeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\CertificateLookupController;
+use App\Http\Controllers\ContactListController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmailCampaignController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\SeminarController;
+use App\Http\Controllers\SesController;
 use App\Http\Controllers\VerifyController;
 use Illuminate\Support\Facades\Route;
 
@@ -77,4 +80,35 @@ Route::middleware('admin')->group(function () {
     Route::get('seminars/{seminar}/export.sql', [CertificateController::class, 'exportSql'])->name('certificates.sql');
     Route::get('seminars/{seminar}/export.csv', [CertificateController::class, 'exportCsv'])->name('certificates.csv');
     Route::get('seminars/{seminar}/status', [CertificateController::class, 'status'])->name('certificates.status');
+
+    // Reusable email contact lists (CSV / XLSX upload)
+    Route::get('contacts', [ContactListController::class, 'index'])->name('contacts.index');
+    Route::get('contacts/template', [ContactListController::class, 'template'])->name('contacts.template');
+    Route::post('contacts', [ContactListController::class, 'store'])->name('contacts.store');
+    Route::get('contacts/{contactList}', [ContactListController::class, 'show'])->name('contacts.show');
+    Route::put('contacts/{contactList}', [ContactListController::class, 'update'])->name('contacts.update');
+    Route::delete('contacts/{contactList}', [ContactListController::class, 'destroy'])->name('contacts.destroy');
+    Route::post('contacts/{contactList}/import', [ContactListController::class, 'import'])->name('contacts.import');
+    Route::get('contacts/{contactList}/export', [ContactListController::class, 'export'])->name('contacts.export');
+    Route::post('contacts/{contactList}/entries', [ContactListController::class, 'storeContact'])->name('contacts.entries.store');
+    Route::put('contacts/{contactList}/entries/{contact}', [ContactListController::class, 'updateContact'])->name('contacts.entries.update');
+    Route::delete('contacts/{contactList}/entries/{contact}', [ContactListController::class, 'destroyContact'])->name('contacts.entries.destroy');
+
+    // Email campaigns (AWS SES)
+    Route::get('emails', [EmailCampaignController::class, 'index'])->name('emails.index');
+    Route::get('emails/create', [EmailCampaignController::class, 'create'])->name('emails.create');
+    Route::get('emails/audience', [EmailCampaignController::class, 'audience'])->name('emails.audience');
+    Route::post('emails', [EmailCampaignController::class, 'store'])->name('emails.store');
+    Route::get('emails/{campaign}/preview', [EmailCampaignController::class, 'preview'])->name('emails.preview');
+    Route::get('emails/{campaign}', [EmailCampaignController::class, 'show'])->name('emails.show');
+    Route::put('emails/{campaign}', [EmailCampaignController::class, 'update'])->name('emails.update');
+    Route::post('emails/{campaign}/send', [EmailCampaignController::class, 'send'])->name('emails.send');
+    Route::post('emails/{campaign}/retry', [EmailCampaignController::class, 'retry'])->name('emails.retry');
+    Route::post('emails/{campaign}/test', [EmailCampaignController::class, 'test'])->name('emails.test');
+    Route::delete('emails/{campaign}', [EmailCampaignController::class, 'destroy'])->name('emails.destroy');
+
+    // SES account status / sender verification
+    Route::get('ses', [SesController::class, 'index'])->name('ses.index');
+    Route::post('ses/verify', [SesController::class, 'verify'])->name('ses.verify');
+    Route::post('ses/test', [SesController::class, 'test'])->name('ses.test');
 });

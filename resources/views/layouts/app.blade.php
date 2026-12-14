@@ -22,6 +22,9 @@
                 <div class="hidden gap-4 text-sm text-slate-300 md:flex">
                     <a href="{{ route('dashboard') }}" class="hover:text-white">Dashboard</a>
                     <a href="{{ route('seminars.index') }}" class="hover:text-white">Seminars</a>
+                    <a href="{{ route('contacts.index') }}" class="hover:text-white">Contacts</a>
+                    <a href="{{ route('emails.index') }}" class="hover:text-white">Emails</a>
+                    <a href="{{ route('ses.index') }}" class="hover:text-white">SES</a>
                     <a href="{{ route('verify.index') }}" class="hover:text-white">Verify</a>
                 </div>
             </div>
